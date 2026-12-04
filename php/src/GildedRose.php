@@ -13,6 +13,9 @@ final class GildedRose
     private const MIN_QUALITY = 0;
     private const MAX_QUALITY = 50;
 
+    private const BACKSTAGE_DOUBLE_VALUE_DAYS = 10;
+    private const BACKSTAGE_TRIPLE_VALUE_DAYS = 5;
+
     /**
      * @param Item[] $items
      */
@@ -28,30 +31,12 @@ final class GildedRose
                 continue;
             }
 
-            if (!$this->isAgedBrie($item) && !$this->isBackstagePass($item)) {
-                $this->updateNormalItem($item);
-                continue;
-            }
-
             if ($this->isAgedBrie($item)) {
                 $this->updateAgedBrie($item);
-                continue;
-            }
-
-            $this->increaseQuality($item);
-
-            if ($item->sellIn < 11) {
-                $this->increaseQuality($item);
-            }
-
-            if ($item->sellIn < 6) {
-                $this->increaseQuality($item);
-            }
-
-            $item->sellIn = $item->sellIn - 1;
-
-            if ($item->sellIn < 0) {
-                $item->quality = $item->quality - $item->quality;
+            } elseif ($this->isBackstagePass($item)) {
+                $this->updateBackstagePass($item);
+            } else {
+                $this->updateNormalItem($item);
             }
         }
     }
@@ -73,6 +58,25 @@ final class GildedRose
 
         if ($item->sellIn < 0) {
             $this->increaseQuality($item);
+        }
+    }
+
+    private function updateBackstagePass(Item $item): void
+    {
+        $this->increaseQuality($item);
+
+        if ($item->sellIn <= self::BACKSTAGE_DOUBLE_VALUE_DAYS) {
+            $this->increaseQuality($item);
+        }
+
+        if ($item->sellIn <= self::BACKSTAGE_TRIPLE_VALUE_DAYS) {
+            $this->increaseQuality($item);
+        }
+
+        $item->sellIn = $item->sellIn - 1;
+
+        if ($item->sellIn < 0) {
+            $item->quality = self::MIN_QUALITY;
         }
     }
 
