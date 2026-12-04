@@ -86,8 +86,19 @@ class GildedRoseTest {
     }
 
     @Test
-    void conjured_currently_behaves_like_a_normal_item() {
-        assertItem(afterOneDay(CONJURED, 3, 6), 2, 5);
+    void conjured_loses_two_quality_points_per_day() {
+        assertItem(afterOneDay(CONJURED, 3, 6), 2, 4);
+    }
+
+    @Test
+    void conjured_loses_four_quality_points_once_the_sell_date_has_passed() {
+        assertItem(afterOneDay(CONJURED, 0, 6), -1, 2);
+    }
+
+    @Test
+    void conjured_never_has_a_negative_quality() {
+        assertItem(afterOneDay(CONJURED, 3, 1), 2, 0);
+        assertItem(afterOneDay(CONJURED, 0, 3), -1, 0);
     }
 
     @Test
