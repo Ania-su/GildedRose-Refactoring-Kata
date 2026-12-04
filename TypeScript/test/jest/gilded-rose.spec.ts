@@ -80,8 +80,17 @@ describe('Backstage passes', () => {
 });
 
 describe('Conjured item', () => {
-  it('currently behaves like a normal item', () => {
-    expectItem(afterOneDay(CONJURED, 3, 6), 2, 5);
+  it('loses two quality points per day', () => {
+    expectItem(afterOneDay(CONJURED, 3, 6), 2, 4);
+  });
+
+  it('loses four quality points once the sell date has passed', () => {
+    expectItem(afterOneDay(CONJURED, 0, 6), -1, 2);
+  });
+
+  it('never has a negative quality', () => {
+    expectItem(afterOneDay(CONJURED, 3, 1), 2, 0);
+    expectItem(afterOneDay(CONJURED, 0, 3), -1, 0);
   });
 });
 
