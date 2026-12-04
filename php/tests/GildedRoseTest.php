@@ -97,9 +97,20 @@ class GildedRoseTest extends TestCase
         $this->assertItem($this->afterOneDay(self::BACKSTAGE, 5, 48), 4, 50);
     }
 
-    public function testConjuredCurrentlyBehavesLikeANormalItem(): void
+    public function testConjuredLosesTwoQualityPointsPerDay(): void
     {
-        $this->assertItem($this->afterOneDay(self::CONJURED, 3, 6), 2, 5);
+        $this->assertItem($this->afterOneDay(self::CONJURED, 3, 6), 2, 4);
+    }
+
+    public function testConjuredLosesFourQualityPointsOnceTheSellDateHasPassed(): void
+    {
+        $this->assertItem($this->afterOneDay(self::CONJURED, 0, 6), -1, 2);
+    }
+
+    public function testConjuredNeverHasANegativeQuality(): void
+    {
+        $this->assertItem($this->afterOneDay(self::CONJURED, 3, 1), 2, 0);
+        $this->assertItem($this->afterOneDay(self::CONJURED, 0, 3), -1, 0);
     }
 
     public function testEveryItemOfTheInventoryIsUpdated(): void

@@ -9,6 +9,7 @@ final class GildedRose
     private const AGED_BRIE = 'Aged Brie';
     private const BACKSTAGE_PASSES = 'Backstage passes to a TAFKAL80ETC concert';
     private const SULFURAS = 'Sulfuras, Hand of Ragnaros';
+    private const CONJURED_PREFIX = 'Conjured';
 
     private const MIN_QUALITY = 0;
     private const MAX_QUALITY = 50;
@@ -35,6 +36,8 @@ final class GildedRose
                 $this->updateAgedBrie($item);
             } elseif ($this->isBackstagePass($item)) {
                 $this->updateBackstagePass($item);
+            } elseif ($this->isConjured($item)) {
+                $this->updateConjured($item);
             } else {
                 $this->updateNormalItem($item);
             }
@@ -80,6 +83,18 @@ final class GildedRose
         }
     }
 
+    private function updateConjured(Item $item): void
+    {
+        $this->decreaseQuality($item);
+        $this->decreaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+
+        if ($item->sellIn < 0) {
+            $this->decreaseQuality($item);
+            $this->decreaseQuality($item);
+        }
+    }
+
     private function isAgedBrie(Item $item): bool
     {
         return $item->name === self::AGED_BRIE;
@@ -93,6 +108,11 @@ final class GildedRose
     private function isSulfuras(Item $item): bool
     {
         return $item->name === self::SULFURAS;
+    }
+
+    private function isConjured(Item $item): bool
+    {
+        return str_starts_with($item->name, self::CONJURED_PREFIX);
     }
 
     private function decreaseQuality(Item $item): void
