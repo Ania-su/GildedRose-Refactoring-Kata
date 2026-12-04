@@ -25,25 +25,17 @@ final class GildedRose
     {
         foreach ($this->items as $item) {
             if (!$this->isAgedBrie($item) and !$this->isBackstagePass($item)) {
-                if ($item->quality > self::MIN_QUALITY) {
-                    if (!$this->isSulfuras($item)) {
-                        $item->quality = $item->quality - 1;
-                    }
+                if (!$this->isSulfuras($item)) {
+                    $this->decreaseQuality($item);
                 }
             } else {
-                if ($item->quality < self::MAX_QUALITY) {
-                    $item->quality = $item->quality + 1;
-                    if ($this->isBackstagePass($item)) {
-                        if ($item->sellIn < 11) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
-                        if ($item->sellIn < 6) {
-                            if ($item->quality < self::MAX_QUALITY) {
-                                $item->quality = $item->quality + 1;
-                            }
-                        }
+                $this->increaseQuality($item);
+                if ($this->isBackstagePass($item)) {
+                    if ($item->sellIn < 11) {
+                        $this->increaseQuality($item);
+                    }
+                    if ($item->sellIn < 6) {
+                        $this->increaseQuality($item);
                     }
                 }
             }
@@ -55,18 +47,14 @@ final class GildedRose
             if ($item->sellIn < 0) {
                 if (!$this->isAgedBrie($item)) {
                     if (!$this->isBackstagePass($item)) {
-                        if ($item->quality > self::MIN_QUALITY) {
-                            if (!$this->isSulfuras($item)) {
-                                $item->quality = $item->quality - 1;
-                            }
+                        if (!$this->isSulfuras($item)) {
+                            $this->decreaseQuality($item);
                         }
                     } else {
                         $item->quality = $item->quality - $item->quality;
                     }
                 } else {
-                    if ($item->quality < self::MAX_QUALITY) {
-                        $item->quality = $item->quality + 1;
-                    }
+                    $this->increaseQuality($item);
                 }
             }
         }
@@ -85,5 +73,19 @@ final class GildedRose
     private function isSulfuras(Item $item): bool
     {
         return $item->name === self::SULFURAS;
+    }
+
+    private function decreaseQuality(Item $item): void
+    {
+        if ($item->quality > self::MIN_QUALITY) {
+            $item->quality = $item->quality - 1;
+        }
+    }
+
+    private function increaseQuality(Item $item): void
+    {
+        if ($item->quality < self::MAX_QUALITY) {
+            $item->quality = $item->quality + 1;
+        }
     }
 }
