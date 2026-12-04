@@ -26,16 +26,16 @@ export class GildedRose {
 
   updateQuality() {
     for (const item of this.items) {
-      if (item.name != AGED_BRIE && item.name != BACKSTAGE_PASSES) {
+      if (!this.isAgedBrie(item) && !this.isBackstagePass(item)) {
         if (item.quality > MIN_QUALITY) {
-          if (item.name != SULFURAS) {
+          if (!this.isSulfuras(item)) {
             item.quality = item.quality - 1
           }
         }
       } else {
         if (item.quality < MAX_QUALITY) {
           item.quality = item.quality + 1
-          if (item.name == BACKSTAGE_PASSES) {
+          if (this.isBackstagePass(item)) {
             if (item.sellIn < 11) {
               if (item.quality < MAX_QUALITY) {
                 item.quality = item.quality + 1
@@ -49,14 +49,14 @@ export class GildedRose {
           }
         }
       }
-      if (item.name != SULFURAS) {
+      if (!this.isSulfuras(item)) {
         item.sellIn = item.sellIn - 1;
       }
       if (item.sellIn < 0) {
-        if (item.name != AGED_BRIE) {
-          if (item.name != BACKSTAGE_PASSES) {
+        if (!this.isAgedBrie(item)) {
+          if (!this.isBackstagePass(item)) {
             if (item.quality > MIN_QUALITY) {
-              if (item.name != SULFURAS) {
+              if (!this.isSulfuras(item)) {
                 item.quality = item.quality - 1
               }
             }
@@ -72,5 +72,17 @@ export class GildedRose {
     }
 
     return this.items;
+  }
+
+  private isAgedBrie(item: Item): boolean {
+    return item.name === AGED_BRIE;
+  }
+
+  private isBackstagePass(item: Item): boolean {
+    return item.name === BACKSTAGE_PASSES;
+  }
+
+  private isSulfuras(item: Item): boolean {
+    return item.name === SULFURAS;
   }
 }
