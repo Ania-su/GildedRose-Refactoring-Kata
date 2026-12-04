@@ -17,6 +17,9 @@ const SULFURAS = 'Sulfuras, Hand of Ragnaros';
 const MIN_QUALITY = 0;
 const MAX_QUALITY = 50;
 
+const BACKSTAGE_DOUBLE_VALUE_DAYS = 10;
+const BACKSTAGE_TRIPLE_VALUE_DAYS = 5;
+
 export class GildedRose {
   items: Array<Item>;
 
@@ -30,30 +33,12 @@ export class GildedRose {
         continue;
       }
 
-      if (!this.isAgedBrie(item) && !this.isBackstagePass(item)) {
-        this.updateNormalItem(item);
-        continue;
-      }
-
       if (this.isAgedBrie(item)) {
         this.updateAgedBrie(item);
-        continue;
-      }
-
-      this.increaseQuality(item);
-
-      if (item.sellIn < 11) {
-        this.increaseQuality(item);
-      }
-
-      if (item.sellIn < 6) {
-        this.increaseQuality(item);
-      }
-
-      item.sellIn = item.sellIn - 1;
-
-      if (item.sellIn < 0) {
-        item.quality = item.quality - item.quality;
+      } else if (this.isBackstagePass(item)) {
+        this.updateBackstagePass(item);
+      } else {
+        this.updateNormalItem(item);
       }
     }
 
@@ -75,6 +60,24 @@ export class GildedRose {
 
     if (item.sellIn < 0) {
       this.increaseQuality(item);
+    }
+  }
+
+  private updateBackstagePass(item: Item): void {
+    this.increaseQuality(item);
+
+    if (item.sellIn <= BACKSTAGE_DOUBLE_VALUE_DAYS) {
+      this.increaseQuality(item);
+    }
+
+    if (item.sellIn <= BACKSTAGE_TRIPLE_VALUE_DAYS) {
+      this.increaseQuality(item);
+    }
+
+    item.sellIn = item.sellIn - 1;
+
+    if (item.sellIn < 0) {
+      item.quality = MIN_QUALITY;
     }
   }
 
