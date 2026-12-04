@@ -8,6 +8,9 @@ class GildedRose {
     private static final int MIN_QUALITY = 0;
     private static final int MAX_QUALITY = 50;
 
+    private static final int BACKSTAGE_DOUBLE_VALUE_DAYS = 10;
+    private static final int BACKSTAGE_TRIPLE_VALUE_DAYS = 5;
+
     Item[] items;
 
     public GildedRose(Item[] items) {
@@ -20,30 +23,12 @@ class GildedRose {
                 continue;
             }
 
-            if (!isAgedBrie(item) && !isBackstagePass(item)) {
-                updateNormalItem(item);
-                continue;
-            }
-
             if (isAgedBrie(item)) {
                 updateAgedBrie(item);
-                continue;
-            }
-
-            increaseQuality(item);
-
-            if (item.sellIn < 11) {
-                increaseQuality(item);
-            }
-
-            if (item.sellIn < 6) {
-                increaseQuality(item);
-            }
-
-            item.sellIn = item.sellIn - 1;
-
-            if (item.sellIn < 0) {
-                item.quality = item.quality - item.quality;
+            } else if (isBackstagePass(item)) {
+                updateBackstagePass(item);
+            } else {
+                updateNormalItem(item);
             }
         }
     }
@@ -63,6 +48,24 @@ class GildedRose {
 
         if (item.sellIn < 0) {
             increaseQuality(item);
+        }
+    }
+
+    private void updateBackstagePass(Item item) {
+        increaseQuality(item);
+
+        if (item.sellIn <= BACKSTAGE_DOUBLE_VALUE_DAYS) {
+            increaseQuality(item);
+        }
+
+        if (item.sellIn <= BACKSTAGE_TRIPLE_VALUE_DAYS) {
+            increaseQuality(item);
+        }
+
+        item.sellIn = item.sellIn - 1;
+
+        if (item.sellIn < 0) {
+            item.quality = MIN_QUALITY;
         }
     }
 
