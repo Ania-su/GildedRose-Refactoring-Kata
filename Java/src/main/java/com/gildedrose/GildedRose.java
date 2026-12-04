@@ -18,27 +18,19 @@ class GildedRose {
         for (Item item : items) {
             if (!isAgedBrie(item)
                     && !isBackstagePass(item)) {
-                if (item.quality > MIN_QUALITY) {
-                    if (!isSulfuras(item)) {
-                        item.quality = item.quality - 1;
-                    }
+                if (!isSulfuras(item)) {
+                    decreaseQuality(item);
                 }
             } else {
-                if (item.quality < MAX_QUALITY) {
-                    item.quality = item.quality + 1;
+                increaseQuality(item);
 
-                    if (isBackstagePass(item)) {
-                        if (item.sellIn < 11) {
-                            if (item.quality < MAX_QUALITY) {
-                                item.quality = item.quality + 1;
-                            }
-                        }
+                if (isBackstagePass(item)) {
+                    if (item.sellIn < 11) {
+                        increaseQuality(item);
+                    }
 
-                        if (item.sellIn < 6) {
-                            if (item.quality < MAX_QUALITY) {
-                                item.quality = item.quality + 1;
-                            }
-                        }
+                    if (item.sellIn < 6) {
+                        increaseQuality(item);
                     }
                 }
             }
@@ -50,18 +42,14 @@ class GildedRose {
             if (item.sellIn < 0) {
                 if (!isAgedBrie(item)) {
                     if (!isBackstagePass(item)) {
-                        if (item.quality > MIN_QUALITY) {
-                            if (!isSulfuras(item)) {
-                                item.quality = item.quality - 1;
-                            }
+                        if (!isSulfuras(item)) {
+                            decreaseQuality(item);
                         }
                     } else {
                         item.quality = item.quality - item.quality;
                     }
                 } else {
-                    if (item.quality < MAX_QUALITY) {
-                        item.quality = item.quality + 1;
-                    }
+                    increaseQuality(item);
                 }
             }
         }
@@ -77,5 +65,17 @@ class GildedRose {
 
     private boolean isSulfuras(Item item) {
         return item.name.equals(SULFURAS);
+    }
+
+    private void decreaseQuality(Item item) {
+        if (item.quality > MIN_QUALITY) {
+            item.quality = item.quality - 1;
+        }
+    }
+
+    private void increaseQuality(Item item) {
+        if (item.quality < MAX_QUALITY) {
+            item.quality = item.quality + 1;
+        }
     }
 }
