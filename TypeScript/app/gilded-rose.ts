@@ -27,25 +27,17 @@ export class GildedRose {
   updateQuality() {
     for (const item of this.items) {
       if (!this.isAgedBrie(item) && !this.isBackstagePass(item)) {
-        if (item.quality > MIN_QUALITY) {
-          if (!this.isSulfuras(item)) {
-            item.quality = item.quality - 1
-          }
+        if (!this.isSulfuras(item)) {
+          this.decreaseQuality(item);
         }
       } else {
-        if (item.quality < MAX_QUALITY) {
-          item.quality = item.quality + 1
-          if (this.isBackstagePass(item)) {
-            if (item.sellIn < 11) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
-            if (item.sellIn < 6) {
-              if (item.quality < MAX_QUALITY) {
-                item.quality = item.quality + 1
-              }
-            }
+        this.increaseQuality(item);
+        if (this.isBackstagePass(item)) {
+          if (item.sellIn < 11) {
+            this.increaseQuality(item);
+          }
+          if (item.sellIn < 6) {
+            this.increaseQuality(item);
           }
         }
       }
@@ -55,18 +47,14 @@ export class GildedRose {
       if (item.sellIn < 0) {
         if (!this.isAgedBrie(item)) {
           if (!this.isBackstagePass(item)) {
-            if (item.quality > MIN_QUALITY) {
-              if (!this.isSulfuras(item)) {
-                item.quality = item.quality - 1
-              }
+            if (!this.isSulfuras(item)) {
+              this.decreaseQuality(item);
             }
           } else {
             item.quality = item.quality - item.quality
           }
         } else {
-          if (item.quality < MAX_QUALITY) {
-            item.quality = item.quality + 1
-          }
+          this.increaseQuality(item);
         }
       }
     }
@@ -84,5 +72,17 @@ export class GildedRose {
 
   private isSulfuras(item: Item): boolean {
     return item.name === SULFURAS;
+  }
+
+  private decreaseQuality(item: Item): void {
+    if (item.quality > MIN_QUALITY) {
+      item.quality = item.quality - 1;
+    }
+  }
+
+  private increaseQuality(item: Item): void {
+    if (item.quality < MAX_QUALITY) {
+      item.quality = item.quality + 1;
+    }
   }
 }
