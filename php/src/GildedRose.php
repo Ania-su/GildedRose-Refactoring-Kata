@@ -29,34 +29,50 @@ final class GildedRose
             }
 
             if (!$this->isAgedBrie($item) && !$this->isBackstagePass($item)) {
-                $this->decreaseQuality($item);
-            } else {
+                $this->updateNormalItem($item);
+                continue;
+            }
+
+            if ($this->isAgedBrie($item)) {
+                $this->updateAgedBrie($item);
+                continue;
+            }
+
+            $this->increaseQuality($item);
+
+            if ($item->sellIn < 11) {
                 $this->increaseQuality($item);
+            }
 
-                if ($this->isBackstagePass($item)) {
-                    if ($item->sellIn < 11) {
-                        $this->increaseQuality($item);
-                    }
-
-                    if ($item->sellIn < 6) {
-                        $this->increaseQuality($item);
-                    }
-                }
+            if ($item->sellIn < 6) {
+                $this->increaseQuality($item);
             }
 
             $item->sellIn = $item->sellIn - 1;
 
             if ($item->sellIn < 0) {
-                if (!$this->isAgedBrie($item)) {
-                    if (!$this->isBackstagePass($item)) {
-                        $this->decreaseQuality($item);
-                    } else {
-                        $item->quality = $item->quality - $item->quality;
-                    }
-                } else {
-                    $this->increaseQuality($item);
-                }
+                $item->quality = $item->quality - $item->quality;
             }
+        }
+    }
+
+    private function updateNormalItem(Item $item): void
+    {
+        $this->decreaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+
+        if ($item->sellIn < 0) {
+            $this->decreaseQuality($item);
+        }
+    }
+
+    private function updateAgedBrie(Item $item): void
+    {
+        $this->increaseQuality($item);
+        $item->sellIn = $item->sellIn - 1;
+
+        if ($item->sellIn < 0) {
+            $this->increaseQuality($item);
         }
     }
 
