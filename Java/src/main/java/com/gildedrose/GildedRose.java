@@ -16,42 +16,45 @@ class GildedRose {
 
     public void updateQuality() {
         for (Item item : items) {
-            if (!isAgedBrie(item)
-                    && !isBackstagePass(item)) {
-                if (!isSulfuras(item)) {
-                    decreaseQuality(item);
+            if (isSulfuras(item)) {
+                continue;
+            }
+
+            if (!isAgedBrie(item) && !isBackstagePass(item)) {
+                updateNormalItem(item);
+                continue;
+            }
+
+            increaseQuality(item);
+
+            if (isBackstagePass(item)) {
+                if (item.sellIn < 11) {
+                    increaseQuality(item);
                 }
-            } else {
-                increaseQuality(item);
 
-                if (isBackstagePass(item)) {
-                    if (item.sellIn < 11) {
-                        increaseQuality(item);
-                    }
-
-                    if (item.sellIn < 6) {
-                        increaseQuality(item);
-                    }
+                if (item.sellIn < 6) {
+                    increaseQuality(item);
                 }
             }
 
-            if (!isSulfuras(item)) {
-                item.sellIn = item.sellIn - 1;
-            }
+            item.sellIn = item.sellIn - 1;
 
             if (item.sellIn < 0) {
                 if (!isAgedBrie(item)) {
-                    if (!isBackstagePass(item)) {
-                        if (!isSulfuras(item)) {
-                            decreaseQuality(item);
-                        }
-                    } else {
-                        item.quality = item.quality - item.quality;
-                    }
+                    item.quality = item.quality - item.quality;
                 } else {
                     increaseQuality(item);
                 }
             }
+        }
+    }
+
+    private void updateNormalItem(Item item) {
+        decreaseQuality(item);
+        item.sellIn = item.sellIn - 1;
+
+        if (item.sellIn < 0) {
+            decreaseQuality(item);
         }
     }
 
