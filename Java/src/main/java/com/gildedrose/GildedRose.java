@@ -25,26 +25,25 @@ class GildedRose {
                 continue;
             }
 
+            if (isAgedBrie(item)) {
+                updateAgedBrie(item);
+                continue;
+            }
+
             increaseQuality(item);
 
-            if (isBackstagePass(item)) {
-                if (item.sellIn < 11) {
-                    increaseQuality(item);
-                }
+            if (item.sellIn < 11) {
+                increaseQuality(item);
+            }
 
-                if (item.sellIn < 6) {
-                    increaseQuality(item);
-                }
+            if (item.sellIn < 6) {
+                increaseQuality(item);
             }
 
             item.sellIn = item.sellIn - 1;
 
             if (item.sellIn < 0) {
-                if (!isAgedBrie(item)) {
-                    item.quality = item.quality - item.quality;
-                } else {
-                    increaseQuality(item);
-                }
+                item.quality = item.quality - item.quality;
             }
         }
     }
@@ -55,6 +54,15 @@ class GildedRose {
 
         if (item.sellIn < 0) {
             decreaseQuality(item);
+        }
+    }
+
+    private void updateAgedBrie(Item item) {
+        increaseQuality(item);
+        item.sellIn = item.sellIn - 1;
+
+        if (item.sellIn < 0) {
+            increaseQuality(item);
         }
     }
 
